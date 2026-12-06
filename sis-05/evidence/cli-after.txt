@@ -1,0 +1,13 @@
+missing path before list True
+('list',) exit 0 stdout 'No tasks to show.\n' stderr [] traceback False
+file exists after list True
+('add', 'Practice joins', '25') exit 0 stdout 'Added task #1.\n' stderr [] traceback False
+('add', 'Graphs\nAlgebra', '10') exit 1 stdout '' stderr ['Keep the task title on a single line.'] traceback False
+('list',) exit 0 stdout '#1 [open] Practice joins (25 min)\n' stderr [] traceback False
+('done', '9223372036854775808') exit 1 stdout '' stderr ['Task ID must be a positive SQLite integer.'] traceback False
+('add', 'X', '481') exit 1 stdout '' stderr ['Choose a whole number from 1 to 480 minutes.'] traceback False
+('list', '--all') exit 0 stdout '#1 [open] Practice joins (25 min)\n' stderr [] traceback False
+('done', '1') exit 0 stdout 'Completed task #1.\n' stderr [] traceback False
+('done', '1') exit 1 stdout '' stderr ['No open task with that ID.'] traceback False
+('list', '--all') exit 0 stdout '#1 [done] Practice joins (25 min)\n' stderr [] traceback False
+python3.10 available: False
