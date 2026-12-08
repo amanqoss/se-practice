@@ -1,0 +1,734 @@
+[
+  {
+    "id": "1126aef7078adf0b",
+    "type": "tab",
+    "label": "Room A-101",
+    "disabled": false,
+    "info": "Read-only fictional bookings. First matching rule wins.",
+    "env": [
+      {
+        "name": "BOOKINGS",
+        "type": "json",
+        "value": "[{\"id\": \"B1\", \"start\": 600, \"end\": 660, \"label\": \"10:00–11:00\"}, {\"id\": \"B2\", \"start\": 840, \"end\": 900, \"label\": \"14:00–15:00\"}]"
+      }
+    ]
+  },
+  {
+    "id": "ac0430275faf1ca9",
+    "type": "ui-base",
+    "name": "Smart Campus",
+    "path": "/dashboard",
+    "includeClientData": true,
+    "acceptsClientConfig": [
+      "ui-text"
+    ],
+    "headerContent": "page",
+    "navigationStyle": "none",
+    "titleBarStyle": "default",
+    "showReconnectNotification": true,
+    "allowInstall": false
+  },
+  {
+    "id": "61596664ba5bc9ff",
+    "type": "ui-theme",
+    "name": "Campus",
+    "colors": {
+      "surface": "#ffffff",
+      "primary": "#176157",
+      "bgPage": "#f2f5f4",
+      "groupBg": "#ffffff",
+      "groupOutline": "#d5dfda"
+    },
+    "sizes": {
+      "density": "comfortable",
+      "pagePadding": "20px",
+      "groupGap": "16px",
+      "groupBorderRadius": "8px",
+      "widgetGap": "12px"
+    }
+  },
+  {
+    "id": "7be2cc057e328c24",
+    "type": "ui-page",
+    "name": "Room A-101 · Availability",
+    "ui": "ac0430275faf1ca9",
+    "path": "/room",
+    "icon": "calendar",
+    "layout": "grid",
+    "theme": "61596664ba5bc9ff",
+    "order": 1,
+    "visible": true,
+    "disabled": false,
+    "breakpoints": [
+      {
+        "name": "Phone",
+        "px": 0,
+        "cols": 4
+      },
+      {
+        "name": "Desktop",
+        "px": 760,
+        "cols": 12
+      }
+    ]
+  },
+  {
+    "id": "0ec42a2faba6d259",
+    "type": "ui-group",
+    "name": "Check a time",
+    "page": "7be2cc057e328c24",
+    "width": 6,
+    "height": 1,
+    "order": 1,
+    "showTitle": true,
+    "visible": true,
+    "disabled": false,
+    "groupType": "default"
+  },
+  {
+    "id": "5973d492b7ee0bad",
+    "type": "ui-group",
+    "name": "Availability result",
+    "page": "7be2cc057e328c24",
+    "width": 6,
+    "height": 1,
+    "order": 2,
+    "showTitle": true,
+    "visible": true,
+    "disabled": false,
+    "groupType": "default"
+  },
+  {
+    "id": "fbdae15392688b0d",
+    "type": "ui-form",
+    "z": "1126aef7078adf0b",
+    "name": "Request",
+    "x": 80,
+    "y": 100,
+    "wires": [
+      [
+        "0550826aa177e664"
+      ]
+    ],
+    "group": "0ec42a2faba6d259",
+    "order": 1,
+    "width": 0,
+    "height": 0,
+    "options": [
+      {
+        "key": "start",
+        "label": "Start",
+        "type": "time",
+        "required": false,
+        "rows": 1
+      },
+      {
+        "key": "durationMinutes",
+        "label": "Duration (minutes)",
+        "type": "text",
+        "required": false,
+        "rows": 1
+      },
+      {
+        "key": "now",
+        "label": "Current time",
+        "type": "time",
+        "required": false,
+        "rows": 1
+      },
+      {
+        "key": "roomBlocked",
+        "label": "Room blocked",
+        "type": "checkbox",
+        "required": false,
+        "rows": 1
+      }
+    ],
+    "formValue": {
+      "start": "11:30",
+      "durationMinutes": "60",
+      "now": "09:00",
+      "roomBlocked": false
+    },
+    "submit": "Check availability",
+    "cancel": "",
+    "resetOnSubmit": false,
+    "topic": "",
+    "topicType": "str",
+    "splitLayout": false,
+    "passthru": false,
+    "dropdownOptions": []
+  },
+  {
+    "id": "0550826aa177e664",
+    "type": "change",
+    "z": "1126aef7078adf0b",
+    "name": "Read request",
+    "x": 230,
+    "y": 100,
+    "wires": [
+      [
+        "02caabc65ec51039"
+      ]
+    ],
+    "rules": [
+      {
+        "t": "set",
+        "p": "bookings",
+        "pt": "msg",
+        "to": "BOOKINGS",
+        "tot": "env"
+      },
+      {
+        "t": "set",
+        "p": "startMinute",
+        "pt": "msg",
+        "to": "($t := $string(payload.start); $contains($t, /^([01][0-9]|2[0-3]):[0-5][0-9]$/) ? $number($substring($t,0,2))*60+$number($substring($t,3,2)) : -1)",
+        "tot": "jsonata"
+      },
+      {
+        "t": "set",
+        "p": "nowMinute",
+        "pt": "msg",
+        "to": "($t := $string(payload.now); $contains($t, /^([01][0-9]|2[0-3]):[0-5][0-9]$/) ? $number($substring($t,0,2))*60+$number($substring($t,3,2)) : -1)",
+        "tot": "jsonata"
+      },
+      {
+        "t": "set",
+        "p": "minutes",
+        "pt": "msg",
+        "to": "($v := $trim($string(payload.durationMinutes)); $digits := $replace($replace($replace($v, /[.]0+$/, \"\"), /^[+]/, \"\"), /^0+/, \"\"); $contains($v, /^[+]?[0-9]+([.]0+)?$/) ? ($length($digits) = 0 ? 0 : ($length($digits) > 4 ? 10000 : $number($digits))) : -1)",
+        "tot": "jsonata"
+      },
+      {
+        "t": "set",
+        "p": "endMinute",
+        "pt": "msg",
+        "to": "startMinute + minutes",
+        "tot": "jsonata"
+      }
+    ]
+  },
+  {
+    "id": "02caabc65ec51039",
+    "type": "switch",
+    "z": "1126aef7078adf0b",
+    "name": "Invalid input",
+    "x": 460,
+    "y": 80,
+    "wires": [
+      [
+        "88edef8eb187d12f"
+      ],
+      [
+        "606a64311e1f9e63"
+      ]
+    ],
+    "property": "startMinute < 0 or nowMinute < 0 or minutes <= 0 or endMinute > 1440",
+    "propertyType": "jsonata",
+    "rules": [
+      {
+        "t": "true"
+      },
+      {
+        "t": "else"
+      }
+    ],
+    "checkall": "false",
+    "repair": false,
+    "outputs": 2
+  },
+  {
+    "id": "88edef8eb187d12f",
+    "type": "change",
+    "z": "1126aef7078adf0b",
+    "name": "invalid_time",
+    "x": 700,
+    "y": 80,
+    "wires": [
+      [
+        "03f546cd140b9b4c",
+        "cbda48d718decfd9",
+        "82e7372c8b4b9ace"
+      ]
+    ],
+    "rules": [
+      {
+        "t": "set",
+        "p": "isAvailable",
+        "pt": "msg",
+        "to": "false",
+        "tot": "bool"
+      },
+      {
+        "t": "set",
+        "p": "reasonCode",
+        "pt": "msg",
+        "to": "invalid_time",
+        "tot": "str"
+      },
+      {
+        "t": "set",
+        "p": "message",
+        "pt": "msg",
+        "to": "Enter valid times and a positive whole duration ending by 24:00.",
+        "tot": "str"
+      }
+    ]
+  },
+  {
+    "id": "606a64311e1f9e63",
+    "type": "switch",
+    "z": "1126aef7078adf0b",
+    "name": "Start after now?",
+    "x": 460,
+    "y": 150,
+    "wires": [
+      [
+        "7df2d25a640cda42"
+      ],
+      [
+        "ae4e285babc84d53"
+      ]
+    ],
+    "property": "startMinute <= nowMinute",
+    "propertyType": "jsonata",
+    "rules": [
+      {
+        "t": "true"
+      },
+      {
+        "t": "else"
+      }
+    ],
+    "checkall": "false",
+    "repair": false,
+    "outputs": 2
+  },
+  {
+    "id": "7df2d25a640cda42",
+    "type": "change",
+    "z": "1126aef7078adf0b",
+    "name": "past_time",
+    "x": 700,
+    "y": 150,
+    "wires": [
+      [
+        "03f546cd140b9b4c",
+        "cbda48d718decfd9",
+        "82e7372c8b4b9ace"
+      ]
+    ],
+    "rules": [
+      {
+        "t": "set",
+        "p": "isAvailable",
+        "pt": "msg",
+        "to": "false",
+        "tot": "bool"
+      },
+      {
+        "t": "set",
+        "p": "reasonCode",
+        "pt": "msg",
+        "to": "past_time",
+        "tot": "str"
+      },
+      {
+        "t": "set",
+        "p": "message",
+        "pt": "msg",
+        "to": "Choose a start later than the current time.",
+        "tot": "str"
+      }
+    ]
+  },
+  {
+    "id": "ae4e285babc84d53",
+    "type": "switch",
+    "z": "1126aef7078adf0b",
+    "name": "Over 120 minutes?",
+    "x": 460,
+    "y": 220,
+    "wires": [
+      [
+        "ef90076278d55b6e"
+      ],
+      [
+        "bfbd7cf609dee92c"
+      ]
+    ],
+    "property": "minutes > 120",
+    "propertyType": "jsonata",
+    "rules": [
+      {
+        "t": "true"
+      },
+      {
+        "t": "else"
+      }
+    ],
+    "checkall": "false",
+    "repair": false,
+    "outputs": 2
+  },
+  {
+    "id": "ef90076278d55b6e",
+    "type": "change",
+    "z": "1126aef7078adf0b",
+    "name": "too_long",
+    "x": 700,
+    "y": 220,
+    "wires": [
+      [
+        "03f546cd140b9b4c",
+        "cbda48d718decfd9",
+        "82e7372c8b4b9ace"
+      ]
+    ],
+    "rules": [
+      {
+        "t": "set",
+        "p": "isAvailable",
+        "pt": "msg",
+        "to": "false",
+        "tot": "bool"
+      },
+      {
+        "t": "set",
+        "p": "reasonCode",
+        "pt": "msg",
+        "to": "too_long",
+        "tot": "str"
+      },
+      {
+        "t": "set",
+        "p": "message",
+        "pt": "msg",
+        "to": "A booking can last at most 120 minutes.",
+        "tot": "str"
+      }
+    ]
+  },
+  {
+    "id": "bfbd7cf609dee92c",
+    "type": "switch",
+    "z": "1126aef7078adf0b",
+    "name": "Room blocked?",
+    "x": 460,
+    "y": 290,
+    "wires": [
+      [
+        "74d5e1241d21d530"
+      ],
+      [
+        "2944fd69bfbaa575"
+      ]
+    ],
+    "property": "payload.roomBlocked = true",
+    "propertyType": "jsonata",
+    "rules": [
+      {
+        "t": "true"
+      },
+      {
+        "t": "else"
+      }
+    ],
+    "checkall": "false",
+    "repair": false,
+    "outputs": 2
+  },
+  {
+    "id": "74d5e1241d21d530",
+    "type": "change",
+    "z": "1126aef7078adf0b",
+    "name": "room_blocked",
+    "x": 700,
+    "y": 290,
+    "wires": [
+      [
+        "03f546cd140b9b4c",
+        "cbda48d718decfd9",
+        "82e7372c8b4b9ace"
+      ]
+    ],
+    "rules": [
+      {
+        "t": "set",
+        "p": "isAvailable",
+        "pt": "msg",
+        "to": "false",
+        "tot": "bool"
+      },
+      {
+        "t": "set",
+        "p": "reasonCode",
+        "pt": "msg",
+        "to": "room_blocked",
+        "tot": "str"
+      },
+      {
+        "t": "set",
+        "p": "message",
+        "pt": "msg",
+        "to": "Room A-101 is blocked.",
+        "tot": "str"
+      }
+    ]
+  },
+  {
+    "id": "2944fd69bfbaa575",
+    "type": "switch",
+    "z": "1126aef7078adf0b",
+    "name": "Booking overlaps?",
+    "x": 460,
+    "y": 360,
+    "wires": [
+      [
+        "f36c4ac97176ccbf"
+      ],
+      [
+        "13e08c1831f957ed"
+      ]
+    ],
+    "property": "$count(bookings[start < $$.endMinute and end > $$.startMinute]) > 0",
+    "propertyType": "jsonata",
+    "rules": [
+      {
+        "t": "true"
+      },
+      {
+        "t": "else"
+      }
+    ],
+    "checkall": "false",
+    "repair": false,
+    "outputs": 2
+  },
+  {
+    "id": "f36c4ac97176ccbf",
+    "type": "change",
+    "z": "1126aef7078adf0b",
+    "name": "overlap",
+    "x": 700,
+    "y": 360,
+    "wires": [
+      [
+        "03f546cd140b9b4c",
+        "cbda48d718decfd9",
+        "82e7372c8b4b9ace"
+      ]
+    ],
+    "rules": [
+      {
+        "t": "set",
+        "p": "isAvailable",
+        "pt": "msg",
+        "to": "false",
+        "tot": "bool"
+      },
+      {
+        "t": "set",
+        "p": "reasonCode",
+        "pt": "msg",
+        "to": "overlap",
+        "tot": "str"
+      },
+      {
+        "t": "set",
+        "p": "message",
+        "pt": "msg",
+        "to": "The requested interval overlaps an existing booking.",
+        "tot": "str"
+      }
+    ]
+  },
+  {
+    "id": "13e08c1831f957ed",
+    "type": "change",
+    "z": "1126aef7078adf0b",
+    "name": "available",
+    "x": 700,
+    "y": 430,
+    "wires": [
+      [
+        "03f546cd140b9b4c",
+        "cbda48d718decfd9",
+        "82e7372c8b4b9ace"
+      ]
+    ],
+    "rules": [
+      {
+        "t": "set",
+        "p": "isAvailable",
+        "pt": "msg",
+        "to": "true",
+        "tot": "bool"
+      },
+      {
+        "t": "set",
+        "p": "reasonCode",
+        "pt": "msg",
+        "to": "available",
+        "tot": "str"
+      },
+      {
+        "t": "set",
+        "p": "message",
+        "pt": "msg",
+        "to": "Room A-101 is available for this interval.",
+        "tot": "str"
+      }
+    ]
+  },
+  {
+    "id": "03f546cd140b9b4c",
+    "type": "ui-text",
+    "z": "1126aef7078adf0b",
+    "name": "isAvailable",
+    "x": 940,
+    "y": 140,
+    "wires": [],
+    "group": "5973d492b7ee0bad",
+    "order": 1,
+    "width": 0,
+    "height": 0,
+    "label": "isAvailable",
+    "layout": "row-spread",
+    "value": "isAvailable",
+    "valueType": "msg",
+    "wrapText": true,
+    "style": false
+  },
+  {
+    "id": "cbda48d718decfd9",
+    "type": "ui-text",
+    "z": "1126aef7078adf0b",
+    "name": "reasonCode",
+    "x": 940,
+    "y": 230,
+    "wires": [],
+    "group": "5973d492b7ee0bad",
+    "order": 2,
+    "width": 0,
+    "height": 0,
+    "label": "reasonCode",
+    "layout": "row-spread",
+    "value": "reasonCode",
+    "valueType": "msg",
+    "wrapText": true,
+    "style": false
+  },
+  {
+    "id": "82e7372c8b4b9ace",
+    "type": "ui-text",
+    "z": "1126aef7078adf0b",
+    "name": "message",
+    "x": 940,
+    "y": 320,
+    "wires": [],
+    "group": "5973d492b7ee0bad",
+    "order": 3,
+    "width": 0,
+    "height": 0,
+    "label": "message",
+    "layout": "row-spread",
+    "value": "message",
+    "valueType": "msg",
+    "wrapText": true,
+    "style": false
+  },
+  {
+    "id": "ffa374a29ff11581",
+    "type": "inject",
+    "z": "1126aef7078adf0b",
+    "name": "Load fixed bookings",
+    "x": 130,
+    "y": 530,
+    "wires": [
+      [
+        "a43b1b66e9d485b5"
+      ]
+    ],
+    "props": [],
+    "once": true,
+    "onceDelay": 0.6,
+    "repeat": "",
+    "crontab": "",
+    "topic": ""
+  },
+  {
+    "id": "a43b1b66e9d485b5",
+    "type": "change",
+    "z": "1126aef7078adf0b",
+    "name": "Display booking records",
+    "x": 390,
+    "y": 530,
+    "wires": [
+      [
+        "ee5dc87680b55db3"
+      ]
+    ],
+    "rules": [
+      {
+        "t": "set",
+        "p": "bookings",
+        "pt": "msg",
+        "to": "BOOKINGS",
+        "tot": "env"
+      },
+      {
+        "t": "set",
+        "p": "schedule",
+        "pt": "msg",
+        "to": "$join(bookings.(id & \" \" & label), \"   ·   \")",
+        "tot": "jsonata"
+      }
+    ]
+  },
+  {
+    "id": "ee5dc87680b55db3",
+    "type": "ui-text",
+    "z": "1126aef7078adf0b",
+    "name": "Existing bookings",
+    "x": 720,
+    "y": 530,
+    "wires": [],
+    "group": "5973d492b7ee0bad",
+    "order": 4,
+    "width": 0,
+    "height": 0,
+    "label": "Existing bookings",
+    "layout": "row-spread",
+    "value": "schedule",
+    "valueType": "msg",
+    "wrapText": true,
+    "style": false
+  },
+  {
+    "id": "9fbc079e614016b1",
+    "type": "inject",
+    "z": "1126aef7078adf0b",
+    "name": "Form defaults",
+    "x": 120,
+    "y": 590,
+    "wires": [
+      [
+        "fbdae15392688b0d"
+      ]
+    ],
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "payload": "{\"start\": \"11:30\", \"durationMinutes\": \"60\", \"now\": \"09:00\", \"roomBlocked\": false}",
+    "payloadType": "json",
+    "once": true,
+    "onceDelay": 0.6,
+    "repeat": "",
+    "crontab": "",
+    "topic": ""
+  }
+]
