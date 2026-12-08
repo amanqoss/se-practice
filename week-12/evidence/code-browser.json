@@ -1,0 +1,151 @@
+{
+  "side": "code",
+  "results": [
+    {
+      "id": "T1",
+      "isAvailable": "true",
+      "reasonCode": "available",
+      "message": "Room A-101 is available 11:30–12:30.",
+      "pass": true
+    },
+    {
+      "id": "T2",
+      "isAvailable": "false",
+      "reasonCode": "overlap",
+      "message": "Overlaps the existing booking 10:00–11:00.",
+      "pass": true
+    },
+    {
+      "id": "T3",
+      "isAvailable": "false",
+      "reasonCode": "room_blocked",
+      "message": "Room A-101 is blocked.",
+      "pass": true
+    },
+    {
+      "id": "T4",
+      "isAvailable": "false",
+      "reasonCode": "invalid_time",
+      "message": "Enter a positive whole number of minutes.",
+      "pass": true
+    },
+    {
+      "id": "T5",
+      "isAvailable": "false",
+      "reasonCode": "too_long",
+      "message": "A booking can last at most 120 minutes.",
+      "pass": true
+    },
+    {
+      "id": "T6",
+      "isAvailable": "false",
+      "reasonCode": "past_time",
+      "message": "Choose a start time later than the current time.",
+      "pass": true
+    },
+    {
+      "id": "T7",
+      "isAvailable": "true",
+      "reasonCode": "available",
+      "message": "Room A-101 is available 13:00–14:00.",
+      "pass": true
+    },
+    {
+      "id": "T8",
+      "pass": true,
+      "schedule": "B1 10:00–11:00 · B2 14:00–15:00"
+    }
+  ],
+  "probes": [
+    {
+      "start": "11:30",
+      "duration": "abc",
+      "blocked": false,
+      "isAvailable": "false",
+      "reasonCode": "invalid_time",
+      "message": "Enter a positive whole number of minutes."
+    },
+    {
+      "start": "11:30",
+      "duration": "-5",
+      "blocked": false,
+      "isAvailable": "false",
+      "reasonCode": "invalid_time",
+      "message": "Enter a positive whole number of minutes."
+    },
+    {
+      "start": "11:30",
+      "duration": "<b>campus-check</b>",
+      "blocked": false,
+      "isAvailable": "false",
+      "reasonCode": "invalid_time",
+      "message": "Enter a positive whole number of minutes."
+    },
+    {
+      "start": "23:30",
+      "duration": "30",
+      "blocked": false,
+      "isAvailable": "true",
+      "reasonCode": "available",
+      "message": "Room A-101 is available 23:30–24:00."
+    },
+    {
+      "start": "23:30",
+      "duration": "31",
+      "blocked": false,
+      "isAvailable": "false",
+      "reasonCode": "invalid_time",
+      "message": "Shorten the duration so the request ends by 24:00."
+    },
+    {
+      "start": "10:30",
+      "duration": "60",
+      "blocked": true,
+      "isAvailable": "false",
+      "reasonCode": "room_blocked",
+      "message": "Room A-101 is blocked."
+    },
+    {
+      "start": "09:00",
+      "duration": "121",
+      "blocked": true,
+      "isAvailable": "false",
+      "reasonCode": "past_time",
+      "message": "Choose a start time later than the current time."
+    },
+    {
+      "start": "14:15",
+      "duration": "30",
+      "blocked": false,
+      "isAvailable": "false",
+      "reasonCode": "overlap",
+      "message": "Overlaps the existing booking 14:00–15:00."
+    },
+    {
+      "start": "11:30",
+      "duration": "0.5",
+      "blocked": false,
+      "isAvailable": "false",
+      "reasonCode": "invalid_time",
+      "message": "Enter a positive whole number of minutes."
+    },
+    {
+      "start": "11:30",
+      "duration": "+0060.00",
+      "blocked": false,
+      "isAvailable": "true",
+      "reasonCode": "available",
+      "message": "Room A-101 is available 11:30–12:30."
+    }
+  ],
+  "before": "B1 10:00–11:00 · B2 14:00–15:00",
+  "narrow": {
+    "viewport": 375,
+    "content": 375
+  },
+  "after": "B1 10:00–11:00 · B2 14:00–15:00",
+  "origins": [
+    "http://127.0.0.1:4173"
+  ],
+  "dialogs": []
+}
