@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Paperbench · Fold House Print Studio</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./studio.css">
+  <script type="module" src="./display.mjs"></script>
+</head>
+<body>
+  <main>
+    <header class="masthead">
+      <span class="studio"><span class="mark" aria-hidden="true"></span>Fold House</span>
+      <span>Print studio</span>
+    </header>
+    <section class="introduction" aria-labelledby="page-title">
+      <h1 id="page-title">Paperbench</h1>
+      <p>Work out how many paper packs to open for a print run.</p>
+    </section>
+    <div class="workbench">
+      <section class="run" aria-labelledby="run-title">
+        <h2 id="run-title">Print run</h2>
+        <form id="run-form">
+          <div class="inputs">
+            <div>
+              <label for="stock">Stock code</label>
+              <input type="text" name="stock" id="stock" placeholder="e.g. MIST" autocomplete="off" spellcheck="false" aria-describedby="stock-hint">
+              <small id="stock-hint">See the stock catalogue.</small>
+            </div>
+            <div>
+              <label for="sheets">Sheets needed</label>
+              <input type="text" name="sheets" id="sheets" inputmode="numeric" placeholder="e.g. 61" autocomplete="off" aria-describedby="sheets-hint">
+              <small id="sheets-hint">1–500 sheets per run.</small>
+            </div>
+          </div>
+          <button type="submit" id="estimate" disabled>Estimate packs <span aria-hidden="true">→</span></button>
+        </form>
+      </section>
+      <section class="ticket" aria-labelledby="estimate-title">
+        <h2 id="estimate-title">Pack estimate</h2>
+        <div id="result" role="status" aria-atomic="true">
+          <p id="message">The estimator is not active yet. This page requires JavaScript.</p>
+        </div>
+      </section>
+    </div>
+    <section class="catalogue" aria-labelledby="catalogue-title">
+      <h2 id="catalogue-title">Stock catalogue</h2>
+      <table aria-labelledby="catalogue-title">
+        <thead><tr><th scope="col">Stock code</th><th scope="col">Sheets per pack</th><th scope="col">Availability</th></tr></thead>
+        <tbody id="stock-list"></tbody>
+      </table>
+    </section>
+    <noscript>Enable JavaScript to use Paperbench.</noscript>
+  </main>
+</body>
+</html>
