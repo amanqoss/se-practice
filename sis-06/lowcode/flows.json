@@ -1,0 +1,605 @@
+[
+  {
+    "id": "b4cbe9518b4424b4",
+    "type": "tab",
+    "label": "Paperbench · estimate packs",
+    "disabled": false,
+    "info": "Fixed fictional stock list. This flow does not update inventory.",
+    "env": [
+      {
+        "name": "STOCKS",
+        "type": "json",
+        "value": "[{\"code\": \"MIST\", \"size\": 25, \"held\": false}, {\"code\": \"OCHRE\", \"size\": 40, \"held\": false}, {\"code\": \"SLATE\", \"size\": 50, \"held\": true, \"alternative\": \"MIST\"}]"
+      }
+    ]
+  },
+  {
+    "id": "fbc6ca024006ae7e",
+    "type": "ui-base",
+    "name": "Paperbench",
+    "path": "/dashboard",
+    "includeClientData": true,
+    "acceptsClientConfig": [
+      "ui-text"
+    ],
+    "navigationStyle": "none",
+    "headerContent": "page",
+    "titleBarStyle": "default",
+    "allowInstall": false
+  },
+  {
+    "id": "68b3a330f8f03ce0",
+    "type": "ui-theme",
+    "name": "Print desk",
+    "colors": {
+      "surface": "#fffdf7",
+      "primary": "#974421",
+      "bgPage": "#f3efe6",
+      "groupBg": "#fffdf7",
+      "groupOutline": "#d2c9b7"
+    },
+    "sizes": {
+      "density": "comfortable",
+      "pagePadding": "24px",
+      "groupGap": "16px",
+      "groupBorderRadius": "6px",
+      "widgetGap": "12px"
+    }
+  },
+  {
+    "id": "49ce3a1c5469fb2e",
+    "type": "ui-page",
+    "name": "Paperbench / Pack estimator",
+    "ui": "fbc6ca024006ae7e",
+    "path": "/press",
+    "icon": "printer",
+    "layout": "grid",
+    "theme": "68b3a330f8f03ce0",
+    "order": 1,
+    "visible": true,
+    "disabled": false,
+    "breakpoints": [
+      {
+        "name": "Phone",
+        "px": 0,
+        "cols": 4
+      },
+      {
+        "name": "Desktop",
+        "px": 760,
+        "cols": 12
+      }
+    ]
+  },
+  {
+    "id": "87dd38d98e53337b",
+    "type": "ui-group",
+    "name": "Print run",
+    "page": "49ce3a1c5469fb2e",
+    "width": 6,
+    "height": 1,
+    "order": 1,
+    "showTitle": true,
+    "visible": true,
+    "disabled": false,
+    "groupType": "default"
+  },
+  {
+    "id": "a77b37393f23f7b1",
+    "type": "ui-group",
+    "name": "Last submitted estimate",
+    "page": "49ce3a1c5469fb2e",
+    "width": 6,
+    "height": 1,
+    "order": 2,
+    "showTitle": true,
+    "visible": true,
+    "disabled": false,
+    "groupType": "default"
+  },
+  {
+    "id": "5740d40e4a4ff852",
+    "type": "ui-form",
+    "z": "b4cbe9518b4424b4",
+    "name": "Estimate packs",
+    "x": 90,
+    "y": 100,
+    "wires": [
+      [
+        "138b86f6ed8d0cca"
+      ]
+    ],
+    "group": "87dd38d98e53337b",
+    "order": 1,
+    "width": 0,
+    "height": 0,
+    "options": [
+      {
+        "key": "stock",
+        "label": "Stock code",
+        "type": "text",
+        "required": false,
+        "rows": 1
+      },
+      {
+        "key": "sheets",
+        "label": "Sheets (1–500)",
+        "type": "text",
+        "required": false,
+        "rows": 1
+      }
+    ],
+    "formValue": {},
+    "submit": "Estimate packs",
+    "cancel": "",
+    "resetOnSubmit": false,
+    "topic": "",
+    "topicType": "str",
+    "splitLayout": false,
+    "dropdownOptions": []
+  },
+  {
+    "id": "138b86f6ed8d0cca",
+    "type": "change",
+    "z": "b4cbe9518b4424b4",
+    "name": "Read stock and sheets",
+    "x": 300,
+    "y": 100,
+    "wires": [
+      [
+        "7769730bdae43dff"
+      ]
+    ],
+    "rules": [
+      {
+        "t": "set",
+        "p": "catalog",
+        "pt": "msg",
+        "to": "STOCKS",
+        "tot": "env"
+      },
+      {
+        "t": "set",
+        "p": "stockCode",
+        "pt": "msg",
+        "to": "$uppercase($trim($string(payload.stock)))",
+        "tot": "jsonata"
+      },
+      {
+        "t": "set",
+        "p": "digits",
+        "pt": "msg",
+        "to": "$trim($string(payload.sheets))",
+        "tot": "jsonata"
+      },
+      {
+        "t": "set",
+        "p": "quantity",
+        "pt": "msg",
+        "to": "($d := $replace(digits, /^0+/, \"\"); $contains(digits, /^[0-9]+$/) and $length($d) in [1,2,3] ? $number($d) : 0)",
+        "tot": "jsonata"
+      },
+      {
+        "t": "set",
+        "p": "stock",
+        "pt": "msg",
+        "to": "catalog[code = $$.stockCode][0]",
+        "tot": "jsonata"
+      }
+    ]
+  },
+  {
+    "id": "7769730bdae43dff",
+    "type": "switch",
+    "z": "b4cbe9518b4424b4",
+    "name": "Sheets 1–500?",
+    "x": 530,
+    "y": 100,
+    "wires": [
+      [
+        "5d6f70e8b6c19341"
+      ],
+      [
+        "efd6b4c630ec562b"
+      ]
+    ],
+    "property": "quantity >= 1 and quantity <= 500",
+    "propertyType": "jsonata",
+    "rules": [
+      {
+        "t": "true"
+      },
+      {
+        "t": "else"
+      }
+    ],
+    "checkall": "false",
+    "repair": false,
+    "outputs": 2
+  },
+  {
+    "id": "5d6f70e8b6c19341",
+    "type": "switch",
+    "z": "b4cbe9518b4424b4",
+    "name": "Known stock?",
+    "x": 530,
+    "y": 180,
+    "wires": [
+      [
+        "0309ddde94e1b15f"
+      ],
+      [
+        "496da185eb9bc38d"
+      ]
+    ],
+    "property": "$exists(stock)",
+    "propertyType": "jsonata",
+    "rules": [
+      {
+        "t": "true"
+      },
+      {
+        "t": "else"
+      }
+    ],
+    "checkall": "false",
+    "repair": false,
+    "outputs": 2
+  },
+  {
+    "id": "0309ddde94e1b15f",
+    "type": "switch",
+    "z": "b4cbe9518b4424b4",
+    "name": "Held for review?",
+    "x": 530,
+    "y": 260,
+    "wires": [
+      [
+        "0f188d35134f68e0"
+      ],
+      [
+        "9d22ed254c517427"
+      ]
+    ],
+    "property": "stock.held = true",
+    "propertyType": "jsonata",
+    "rules": [
+      {
+        "t": "true"
+      },
+      {
+        "t": "else"
+      }
+    ],
+    "checkall": "false",
+    "repair": false,
+    "outputs": 2
+  },
+  {
+    "id": "efd6b4c630ec562b",
+    "type": "change",
+    "z": "b4cbe9518b4424b4",
+    "name": "Invalid quantity",
+    "x": 790,
+    "y": 80,
+    "wires": [
+      [
+        "573c72771709ae99",
+        "f3651e87543ac678",
+        "8a3cf52da37a6765",
+        "bae0e7e436a9c956"
+      ]
+    ],
+    "rules": [
+      {
+        "t": "set",
+        "p": "status",
+        "pt": "msg",
+        "to": "invalid_quantity",
+        "tot": "str"
+      },
+      {
+        "t": "set",
+        "p": "packs",
+        "pt": "msg",
+        "to": "—",
+        "tot": "str"
+      },
+      {
+        "t": "set",
+        "p": "leftover",
+        "pt": "msg",
+        "to": "—",
+        "tot": "str"
+      },
+      {
+        "t": "set",
+        "p": "message",
+        "pt": "msg",
+        "to": "Enter a whole number of sheets from 1 to 500.",
+        "tot": "str"
+      }
+    ]
+  },
+  {
+    "id": "496da185eb9bc38d",
+    "type": "change",
+    "z": "b4cbe9518b4424b4",
+    "name": "Unknown stock",
+    "x": 790,
+    "y": 160,
+    "wires": [
+      [
+        "573c72771709ae99",
+        "f3651e87543ac678",
+        "8a3cf52da37a6765",
+        "bae0e7e436a9c956"
+      ]
+    ],
+    "rules": [
+      {
+        "t": "set",
+        "p": "status",
+        "pt": "msg",
+        "to": "unknown_stock",
+        "tot": "str"
+      },
+      {
+        "t": "set",
+        "p": "packs",
+        "pt": "msg",
+        "to": "—",
+        "tot": "str"
+      },
+      {
+        "t": "set",
+        "p": "leftover",
+        "pt": "msg",
+        "to": "—",
+        "tot": "str"
+      },
+      {
+        "t": "set",
+        "p": "message",
+        "pt": "msg",
+        "to": "Choose MIST, OCHRE or SLATE.",
+        "tot": "str"
+      }
+    ]
+  },
+  {
+    "id": "0f188d35134f68e0",
+    "type": "change",
+    "z": "b4cbe9518b4424b4",
+    "name": "Suggest a substitute",
+    "x": 790,
+    "y": 240,
+    "wires": [
+      [
+        "573c72771709ae99",
+        "f3651e87543ac678",
+        "8a3cf52da37a6765",
+        "bae0e7e436a9c956"
+      ]
+    ],
+    "rules": [
+      {
+        "t": "set",
+        "p": "status",
+        "pt": "msg",
+        "to": "stock_held",
+        "tot": "str"
+      },
+      {
+        "t": "set",
+        "p": "packs",
+        "pt": "msg",
+        "to": "—",
+        "tot": "str"
+      },
+      {
+        "t": "set",
+        "p": "leftover",
+        "pt": "msg",
+        "to": "—",
+        "tot": "str"
+      },
+      {
+        "t": "set",
+        "p": "message",
+        "pt": "msg",
+        "to": "stock.code & \" is on hold. Suggested substitute: \" & stock.alternative & \". Enter \" & stock.alternative & \" and submit to confirm.\"",
+        "tot": "jsonata"
+      }
+    ]
+  },
+  {
+    "id": "9d22ed254c517427",
+    "type": "change",
+    "z": "b4cbe9518b4424b4",
+    "name": "Packs and leftovers",
+    "x": 790,
+    "y": 320,
+    "wires": [
+      [
+        "573c72771709ae99",
+        "f3651e87543ac678",
+        "8a3cf52da37a6765",
+        "bae0e7e436a9c956"
+      ]
+    ],
+    "rules": [
+      {
+        "t": "set",
+        "p": "status",
+        "pt": "msg",
+        "to": "ready",
+        "tot": "str"
+      },
+      {
+        "t": "set",
+        "p": "packs",
+        "pt": "msg",
+        "to": "$ceil(quantity / stock.size)",
+        "tot": "jsonata"
+      },
+      {
+        "t": "set",
+        "p": "leftover",
+        "pt": "msg",
+        "to": "packs * stock.size - quantity",
+        "tot": "jsonata"
+      },
+      {
+        "t": "set",
+        "p": "message",
+        "pt": "msg",
+        "to": "stock.code & \": \" & $string(quantity) & \" sheets from \" & $string(stock.size) & \"-sheet packs.\"",
+        "tot": "jsonata"
+      }
+    ]
+  },
+  {
+    "id": "573c72771709ae99",
+    "type": "ui-text",
+    "z": "b4cbe9518b4424b4",
+    "name": "Status",
+    "x": 1040,
+    "y": 80,
+    "wires": [],
+    "group": "a77b37393f23f7b1",
+    "order": 1,
+    "width": 0,
+    "height": 0,
+    "label": "Status",
+    "layout": "row-spread",
+    "value": "status",
+    "valueType": "msg",
+    "wrapText": true,
+    "style": false
+  },
+  {
+    "id": "f3651e87543ac678",
+    "type": "ui-text",
+    "z": "b4cbe9518b4424b4",
+    "name": "Packs to open",
+    "x": 1040,
+    "y": 160,
+    "wires": [],
+    "group": "a77b37393f23f7b1",
+    "order": 2,
+    "width": 0,
+    "height": 0,
+    "label": "Packs to open",
+    "layout": "row-spread",
+    "value": "packs",
+    "valueType": "msg",
+    "wrapText": true,
+    "style": false
+  },
+  {
+    "id": "8a3cf52da37a6765",
+    "type": "ui-text",
+    "z": "b4cbe9518b4424b4",
+    "name": "Leftover sheets",
+    "x": 1040,
+    "y": 240,
+    "wires": [],
+    "group": "a77b37393f23f7b1",
+    "order": 3,
+    "width": 0,
+    "height": 0,
+    "label": "Leftover sheets",
+    "layout": "row-spread",
+    "value": "leftover",
+    "valueType": "msg",
+    "wrapText": true,
+    "style": false
+  },
+  {
+    "id": "bae0e7e436a9c956",
+    "type": "ui-text",
+    "z": "b4cbe9518b4424b4",
+    "name": "Message",
+    "x": 1040,
+    "y": 320,
+    "wires": [],
+    "group": "a77b37393f23f7b1",
+    "order": 4,
+    "width": 0,
+    "height": 0,
+    "label": "Message",
+    "layout": "row-spread",
+    "value": "message",
+    "valueType": "msg",
+    "wrapText": true,
+    "style": false
+  },
+  {
+    "id": "67a1ad7bcdd4c54c",
+    "type": "inject",
+    "z": "b4cbe9518b4424b4",
+    "name": "Read catalogue",
+    "x": 100,
+    "y": 430,
+    "wires": [
+      [
+        "ee9ad564f60fd234"
+      ]
+    ],
+    "props": [],
+    "once": true,
+    "onceDelay": 0.4,
+    "repeat": "",
+    "crontab": "",
+    "topic": ""
+  },
+  {
+    "id": "ee9ad564f60fd234",
+    "type": "change",
+    "z": "b4cbe9518b4424b4",
+    "name": "Catalogue legend",
+    "x": 335,
+    "y": 430,
+    "wires": [
+      [
+        "c995c9a08f12e17d"
+      ]
+    ],
+    "rules": [
+      {
+        "t": "set",
+        "p": "catalog",
+        "pt": "msg",
+        "to": "STOCKS",
+        "tot": "env"
+      },
+      {
+        "t": "set",
+        "p": "stocks",
+        "pt": "msg",
+        "to": "$join(catalog.(code & \" · \" & (held ? \"on hold\" : $string(size) & \"/pack\")), \"     /     \")",
+        "tot": "jsonata"
+      }
+    ]
+  },
+  {
+    "id": "c995c9a08f12e17d",
+    "type": "ui-text",
+    "z": "b4cbe9518b4424b4",
+    "name": "Stock shelf",
+    "x": 540,
+    "y": 430,
+    "wires": [],
+    "group": "87dd38d98e53337b",
+    "order": 2,
+    "width": 0,
+    "height": 0,
+    "label": "Stock shelf",
+    "layout": "row-spread",
+    "value": "stocks",
+    "valueType": "msg",
+    "wrapText": true,
+    "style": false
+  }
+]
