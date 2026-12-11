@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Бет табылмады — Ернұр Аманқос</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <style>
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #f2f5f5;
+           background: #0f1414; min-height: 100vh; display: grid; place-items: center; }
+    main { text-align: center; padding: 2rem 1.25rem; max-width: 560px; }
+    .code { font-size: clamp(4rem, 15vw, 7rem); font-weight: 900; color: #fff; margin: 0; line-height: 1; }
+    .switch { display: flex; justify-content: center; gap: 4px; margin-bottom: 2rem; }
+    .switch button { min-width: 44px; min-height: 36px; font: inherit; font-weight: 600; border: 1px solid rgba(255,255,255,.25); color: #fff;
+                     border-radius: 6px; background: transparent; cursor: pointer; }
+    .switch button[aria-pressed="true"] { background: #fff; color: #141a1a; border-color: #fff; }
+    .btn { display: inline-block; padding: 0.75rem 1.75rem; border-radius: 30px; border: 2px solid #fff; background: transparent; color: #fff;
+           text-decoration: none; font-weight: 600; }
+    .btn:hover { background: #fff; color: #141a1a; }
+    :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="switch" role="group" aria-label="Тіл / Язык / Language">
+      <button type="button" data-lang="kk" lang="kk" aria-pressed="true">ҚАЗ</button>
+      <button type="button" data-lang="ru" lang="ru" aria-pressed="false">РУС</button>
+      <button type="button" data-lang="en" lang="en" aria-pressed="false">ENG</button>
+    </div>
+    <p class="code">404</p>
+    <h1 id="t-title">Бет табылмады</h1>
+    <p id="t-text">Сіз іздеген бет жоқ немесе жылжытылған.</p>
+    <a class="btn" id="t-home" href="/kk/">Басты бетке оралу</a>
+  </main>
+  <script>
+    (function () {
+      var T = {
+        kk: { title: "Бет табылмады", text: "Сіз іздеген бет жоқ немесе жылжытылған.", home: "Басты бетке оралу", doc: "Бет табылмады — Ернұр Аманқос" },
+        ru: { title: "Страница не найдена", text: "Страница, которую вы ищете, не существует или была перемещена.", home: "Вернуться на главную", doc: "Страница не найдена — Ернур Аманкос" },
+        en: { title: "Page not found", text: "The page you are looking for does not exist or has been moved.", home: "Back to the home page", doc: "Page not found — Yernur Amankos" }
+      };
+      function apply(lang) {
+        var t = T[lang] || T.kk;
+        document.documentElement.lang = lang;
+        document.title = t.doc;
+        document.getElementById("t-title").textContent = t.title;
+        document.getElementById("t-text").textContent = t.text;
+        var home = document.getElementById("t-home");
+        home.textContent = t.home;
+        home.href = "/" + lang + "/";
+        var buttons = document.querySelectorAll("[data-lang]");
+        for (var i = 0; i < buttons.length; i++) {
+          buttons[i].setAttribute("aria-pressed", buttons[i].getAttribute("data-lang") === lang ? "true" : "false");
+        }
+        try { localStorage.setItem("lang", lang); } catch (e) {}
+      }
+      document.addEventListener("click", function (e) {
+        var b = e.target.closest("[data-lang]");
+        if (b) apply(b.getAttribute("data-lang"));
+      });
+      var saved = null;
+      try { saved = localStorage.getItem("lang"); } catch (e) {}
+      apply(T[saved] ? saved : "kk");
+    })();
+  </script>
+</body>
+</html>
