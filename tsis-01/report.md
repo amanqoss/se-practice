@@ -431,7 +431,7 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 | | |
 | --- | --- |
 | Public URL (https://…) | https://www.amankos-yernur.xyz/ (Vercel, custom domain; also https://yernur-amankos.vercel.app). InfinityFree: **[to fill]** |
-| Final commit | **[to fill]** |
+| Final commit | **[85bc344]** |
 | Release tag | **[tsis-01-release]** |
 | Launch date | **[11.12.2026]** (Vercel deployment: 2026-12-11) |
 | Hosting limitations | Static files only: no server code, API routes or form back-end, which is why the site is a static export and the contact is a `mailto:` link |
