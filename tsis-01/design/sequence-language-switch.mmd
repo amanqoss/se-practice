@@ -1,0 +1,41 @@
+%% Sequence diagram (behaviour): arriving at the site and switching the language.
+%% Source of truth: site/public/index.html (redirect) and site/src/components/LanguageSwitch.tsx.
+%% Render: paste into https://mermaid.live or view in an editor with Mermaid support.
+sequenceDiagram
+    autonumber
+    actor V as Visitor
+    participant B as Browser
+    participant LS as localStorage / sessionStorage
+    participant H as Static host (InfinityFree / Vercel)
+
+    Note over V,H: 1. First visit: "/" sends the visitor to a language
+    V->>B: open https://site/
+    B->>H: GET /
+    H-->>B: index.html (redirect page)
+    B->>LS: read "lang"
+    alt "lang" saved (kk, ru or en)
+        LS-->>B: saved code
+    else nothing saved or storage blocked
+        B->>B: browser language (navigator.language) if kk / ru / en, else "kk"
+    end
+    B->>H: GET /<lang>/ (location.replace, #hash kept)
+    H-->>B: static page /<lang>/index.html (html lang, title, description in that language)
+    B->>LS: save "lang" = <lang>
+    B-->>V: page in the chosen language
+
+    Note over V,H: 2. Switching the language on the page
+    V->>B: click the globe button (KK / RU / EN)
+    B-->>V: language list opens (Escape or a click outside closes it)
+    V->>B: choose a language, e.g. RU
+    B->>LS: save current scroll position (sessionStorage)
+    B->>H: GET /ru/#<current section>
+    H-->>B: static page /ru/index.html
+    B->>LS: save "lang" = ru, read and remove saved scroll position
+    B->>B: scroll back to the same place
+    B-->>V: same section, now in Russian
+
+    Note over V,H: 3. Unknown address
+    V->>B: open https://site/unknown/
+    B->>H: GET /unknown/
+    H-->>B: notfound.html (trilingual, link home to /kk/) via .htaccess ErrorDocument 404
+    B-->>V: 404 page
