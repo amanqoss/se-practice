@@ -1,0 +1,17 @@
+# InfinityFree (Apache) configuration, uploaded with the rest of out/
+
+# Always use HTTPS (enable once the free SSL certificate is active in the control panel)
+RewriteEngine On
+RewriteCond %{HTTPS} off
+RewriteCond %{HTTP:X-Forwarded-Proto} !https
+RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [L,R=301]
+
+# Custom trilingual "page not found"
+ErrorDocument 404 /notfound.html
+
+# Serve text as UTF-8 so Kazakh letters display correctly
+AddDefaultCharset UTF-8
+AddCharset UTF-8 .html .css .js .txt
+
+# Do not list folder contents
+Options -Indexes
